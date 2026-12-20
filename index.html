@@ -52,11 +52,11 @@
       }
 
       var buildUrl = ".";
-      var loaderUrl = buildUrl + "/game.loader.js";
+      
       var config = {
         arguments: [],
         dataUrl: "data",
-        frameworkUrl: buildUrl + "/game.framework.js",
+        
         codeUrl: "code",
         streamingAssetsUrl: ".",
         companyName: "DanDan",
@@ -104,11 +104,31 @@
 
       document.querySelector("#unity-loading-bar").style.display = "block";
 
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
+      
+      var statusText=document.createElement('div');
+      statusText.style.cssText='color:white;text-align:center;font:14px sans-serif;margin-top:12px;white-space:nowrap';
+      statusText.textContent='正在载入游戏…';
+      document.getElementById('unity-loading-bar').appendChild(statusText);
+      window.snakeLoadError=function(message){
+        var panel=document.getElementById('unity-warning');
+        if(panel.querySelector('button'))return;
+        panel.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(80vw,380px);text-align:center;border-radius:16px;background:#10275a;color:white;font:16px/1.6 sans-serif;padding:22px;z-index:5';
+        panel.textContent=message;
+        var retry=document.createElement('button');
+        retry.style.cssText='display:block;background:#ffd542;border:0;border-radius:10px;margin:15px auto 0;padding:10px 30px;color:#132448;font:bold 16px sans-serif';
+        retry.textContent='重新加载';
+        retry.onclick=function(){location.reload()};
+        panel.appendChild(retry);
+      };
+      </script>
+      <script src="snake-df2c732985c2.js"></script>
+      <script>
+      if(typeof window.createUnityInstance!=='function'){
+        window.snakeLoadError('游戏脚本未能加载，请重试或在系统浏览器中打开。');
+      }else{
+      
         createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%"; statusText.textContent=progress>=0.9?"正在启动游戏…":"正在载入游戏 "+Math.floor(progress*100)+"%";
               }).then((unityInstance) => {
                 document.querySelector("#unity-loading-bar").style.display = "none";
                 document.querySelector("#unity-fullscreen-button").onclick = () => {
@@ -116,11 +136,9 @@
                 };
 
               }).catch((message) => {
-                alert(message);
+                console.error(message);window.snakeLoadError("游戏启动失败，请在 Safari 或 Chrome 中重试。");
               });
-            };
-
-      document.body.appendChild(script);
+            }
 
     </script>
   </body>
